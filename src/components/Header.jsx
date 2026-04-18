@@ -13,8 +13,9 @@ function Header() {
     navigate("/login");
   };
 
-  const dashboardPath = currentUser?.role === 'ADMIN' ? '/admin-dashboard' : 
-                        currentUser?.role === 'AUTHOR' ? '/author-profile' : 
+  const userRole = currentUser?.role?.toUpperCase();
+  const dashboardPath = userRole === 'ADMIN' ? '/admin-dashboard' : 
+                        userRole === 'AUTHOR' ? '/author-profile' : 
                         '/user-profile';
 
   return (

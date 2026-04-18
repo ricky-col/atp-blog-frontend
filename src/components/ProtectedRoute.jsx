@@ -11,7 +11,9 @@ function ProtectedRoute({children,allowedRoles}) {
     if(!isAuthenticated){
         return <Navigate to="/login" replace/>
     }
-    if(allowedRoles && !allowedRoles.includes(currentUser?.role)){
+    const userRole = currentUser?.role?.toUpperCase();
+    const allowed = allowedRoles?.map(r => r.toUpperCase());
+    if(allowed && !allowed.includes(userRole)){
         return <Unauthorized redirectTo="/"/>
     }
   return (children)

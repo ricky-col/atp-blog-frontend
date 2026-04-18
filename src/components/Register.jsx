@@ -103,8 +103,8 @@ function Register() {
         {/* error message */}
         {error && <p className={errorClass}>{error.message}</p>}
         <p className='inline text-2xl'>Select Role</p><br />
-        <input type="radio" {...register("role", { required: true })} value="user" /><label className='m-2 text-xl'>User</label>
-        <input type="radio" {...register("role", { required: true })} value="author" /><label className='m-2 text-xl'>Author</label><br />
+        <input type="radio" {...register("role", { required: true })} value="USER" /><label className='m-2 text-xl'>User</label>
+        <input type="radio" {...register("role", { required: true })} value="AUTHOR" /><label className='m-2 text-xl'>Author</label><br />
         {errors.role?.type === 'required' && <p className='text-red-400'>Please select a role</p>}<br />
 
         <input type="text" {...register("firstName", { required: true })} placeholder='First Name' className={inputClass} /><br />
