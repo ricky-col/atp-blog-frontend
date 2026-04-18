@@ -26,7 +26,7 @@ export const useAuth = create((set) => ({
         loading: false,
         isAuthenticated: false,
         currentUser: null,
-        error: err.response?.data?.message || err.message || "Login failed",
+        error: err.response?.data?.reason || err.response?.data?.message || err.message || "Login failed",
       });
     }
   },
