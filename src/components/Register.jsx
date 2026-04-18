@@ -14,70 +14,37 @@ function Register() {
 
   const Submit = async (newUser) => {
     try {
-      console.log(newUser)
-      //make api request 
-      if (newUser.role === 'user') {
-        // let res = await fetch("http://localhost:4000/user-api/users",{
-        //   method:"POST",
-        //   headers:{
-        //     "Content-Type":"application/json",
-        //   },
-        //   body:JSON.stringify(user),
-        // })
-        //make a request to user-api
-
-        // Create form data object
-
-        const formData = new FormData();
-        //get user object
-
-        let { role, profileImageUrl, ...userObj } = newUser;
-        //add all fields except profilePic to FormData object
-        Object.keys(userObj).forEach((key) => {
-          formData.append(key, userObj[key]);
-        });
-        // add profilePic to Formdata object
-        formData.append("profileImageUrl", profileImageUrl[0]);
-        console.log(formData)
-        let resobj = await axios.post(`${import.meta.env.VITE_API_URL}/user-api/users`, formData)
-        let res = resobj.data
-        if (resobj.status === 201) {
-          navigate("/login")
+      setLoading(true);
+      setError(null);
+      console.log("Submitting user:", newUser);
+      
+      const formData = new FormData();
+      // Ensure all fields including role are in FormData
+      Object.keys(newUser).forEach((key) => {
+        if (key !== "profileImageUrl") {
+          formData.append(key, newUser[key]);
         }
-      }
-      else if (newUser.role === 'author') {
-        // let res = await fetch("http://localhost:4000/author-api/users",{
-        //   method:"POST",
-        //   headers:{
-        //     "Content-Type":"application/json",
-        //   },
-        //   body:JSON.stringify(newUser),
-        // })
-        //make a request to author-api
-
-        // Create form data object
-        const formData = new FormData();
-        //get user object
-
-        let { role, profileImageUrl, ...userObj } = newUser;
-        //add all fields except profilePic to FormData object
-        Object.keys(userObj).forEach((key) => {
-          formData.append(key, userObj[key]);
-        });
-        // add profilePic to Formdata object
-        formData.append("profileImageUrl", profileImageUrl[0]);
-        console.log(formData)
-        let resobj = await axios.post(`${import.meta.env.VITE_API_URL}/user-api/users`, formData)
-        let res = resobj.data
-        if (resobj.status === 201) {
-          navigate("/login")
-        }
+      });
+      
+      // Add profilePic if it exists
+      if (newUser.profileImageUrl && newUser.profileImageUrl[0]) {
+        formData.append("profileImageUrl", newUser.profileImageUrl[0]);
       }
 
+      // Determine correct API endpoint based on role
+      const endpoint = newUser.role === 'AUTHOR' ? 'author-api' : 'user-api';
+      console.log(`Calling ${endpoint} registration...`);
+
+      let resobj = await axios.post(`${import.meta.env.VITE_API_URL}/${endpoint}/users`, formData);
+      
+      if (resobj.status === 201) {
+        console.log("Registration successful:", resobj.data);
+        navigate("/login");
+      }
     }
     catch (err) {
-      console.log(err)
-      setError(err)
+      console.error("Registration error:", err);
+      setError(err.response?.data?.error || err.message || "Registration failed");
     }
     finally {
       setLoading(false)
@@ -114,7 +81,7 @@ function Register() {
         <input type="text" {...register("email", { required: true, unique: true })} placeholder='Email' className={inputClass} /><br />
         {errors.email?.type === 'required' && <p className='text-red-400'>Email is required</p>}
         {errors.email?.type === 'unique' && <p className='text-red-400'>Email already exists</p>}
-        <input type="password" {...register("password")} placeholder='Password' className={inputClass} /><br />
+        <input type="password" {...register("password", { required: true })} placeholder='Password' className={inputClass} /><br />
         {errors.password?.type === 'required' && <p className='text-red-400'>Password is required</p>}
 
         <input
