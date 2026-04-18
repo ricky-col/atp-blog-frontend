@@ -12,10 +12,13 @@ export const useAuth = create((set) => ({
       set({ loading: true, error: null });
       const res = await axios.post(`${import.meta.env.VITE_API_URL}/common-api/login`, userCredObj, { withCredentials: true });
       
+      console.log("Login response data:", res.data);
+      const user = res.data.user || res.data.payload;
+
       set({
         loading: false,
         isAuthenticated: true,
-        currentUser: res.data.user,
+        currentUser: user,
       });
     } catch (err) {
       console.log("login error:", err);
@@ -49,8 +52,11 @@ export const useAuth = create((set) => ({
      try {
           set({ loading: true });
           const res = await axios.get(`${import.meta.env.VITE_API_URL}/common-api/check-auth`, { withCredentials: true });
+          console.log("CheckAuth response data:", res.data);
+          const user = res.data.payload || res.data.user;
+
           set({
-               currentUser: res.data.payload,
+               currentUser: user,
                isAuthenticated: true,
                loading: false,
           });
